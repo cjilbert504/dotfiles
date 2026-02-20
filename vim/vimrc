@@ -7,7 +7,7 @@ endif
 syntax on
 
 call plug#begin()
-Plug 'altercation/vim-colors-solarized'
+" Plug 'altercation/vim-colors-solarized'
 Plug 'jiangmiao/auto-pairs'
 Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
 Plug 'junegunn/fzf.vim'
@@ -23,8 +23,8 @@ Plug 'vim-ruby/vim-ruby'
 Plug 'vim-test/vim-test'
 call plug#end()
 
-set background=light
-colorscheme solarized
+" set background=light
+" colorscheme solarized
 
 " Set NERDTree to appear on the right side
 let g:NERDTreeWinPos = "right"
@@ -36,10 +36,13 @@ let $FZF_DEFAULT_COMMAND='rg --hidden -l ""'
 let mapleader = "\<space>"
 
 " nnoremap <leader>l :NERDTreeToggle<CR>
-nmap <leader>o :NERDTreeToggle<CR>
+nmap <leader>e :NERDTreeToggle<CR>
+
+" Remap file finding for fzf
+nnoremap <silent> <leader>ff :Files<CR>
 
 " Remap :Rg for seaching for words in all files
-nmap <leader>r :Rg<cr>
+nmap <leader>fw :Rg<cr>
 
 " Remap buffer navigation
 nmap <leader>bs :buffers<cr>
@@ -52,7 +55,7 @@ nmap <leader>bd :bdelete
 " vim by pressing 'fg'
 nmap <leader>z :suspend<cr>
 
-" Edit your vimrc in a new tab. Type space, v, r in sequence to trigger
+" Edit vimrc in a new tab. Type space, v, r in sequence to trigger
 nmap <leader>vrc :tabe $MYVIMRC<cr>
 
 " Source (reload) your vimrc. Type space, s, o in sequence to trigger
@@ -85,12 +88,6 @@ nmap <leader>ws <C-w>K
 nmap <leader>u <C-u>
 nmap <leader>d <C-d>
 
-" Remap crtl-p to use leader key and f
-" nmap <leader>f <C-p>
-
-" Remap file finding for fzf
-nnoremap <silent> <leader>f :Files<CR>
-
 " Remap code comment command
 nmap <leader>/ gcc
 
@@ -101,11 +98,11 @@ nmap <leader>sc :tabe db/schema.rb<cr>
 nmap <leader>ro :tabe config/routes.rb<cr>
 
 " Test runner mappings
-nmap <silent> <leader>t :TestNearest<CR>
-nmap <silent> <leader>tf :TestFile<CR>
-nmap <silent> <leader>ta :TestSuite<CR>
-nmap <silent> <leader>tl :TestLast<CR>
-nmap <silent> <leader>g :TestVisit<CR>
+" nmap <silent> <leader>t :TestNearest<CR>
+" nmap <silent> <leader>tf :TestFile<CR>
+" nmap <silent> <leader>ta :TestSuite<CR>
+" nmap <silent> <leader>tl :TestLast<CR>
+" nmap <silent> <leader>g :TestVisit<CR>
 
 nmap <leader>c :Econtroller<cr>
 nmap <leader>m :Emodel<cr>
@@ -131,3 +128,4 @@ nnoremap <leader>cc :set colorcolumn=100<cr>
 nnoremap <leader>ncc :set colorcolumn-=100<cr>
 set rtp+=/opt/homebrew/opt/fzf
 set grepprg=rg\ --vimgrep\ --smart-case\ --follow
+set fileformat=unix
