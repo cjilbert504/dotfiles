@@ -7,17 +7,22 @@ autoload -Uz compinit && compinit
 # Set Vim as editor of choice
 export EDITOR=vim
 
+# Bat command theme
+export BAT_THEME="Solarized (light)"
+
 #########################
 ##### PROMPT CONFIG #####
 #########################
 autoload -Uz vcs_info
-zstyle ':vcs_info:git*' formats ' %F{118}%b%f'
+zstyle ':vcs_info:git*' formats ' %F{028}%b%f'
 precmd() { vcs_info }
 
 setopt PROMPT_SUBST
 
 # LIGHT MODE PROMPT
-PROMPT='%F{027}%1d%f%k${vcs_info_msg_0_}%F{118} %#%f '
+# PROMPT='%F{027}%1d%f%k${vcs_info_msg_0_}%F{027} %(!.#.$) %f'
+PROMPT='%F{027}%1d%f%k${vcs_info_msg_0_} %(!.#.$) %f'
+# PROMPT='%n@%m %1~ %(!.#.$) '
 
 # DARK MODE PROMPT
 # PROMPT='%K{blue}%F{black} ${PWD/#$HOME/~} %f%k%K{green}%F{blue}'$'\ue0b0%f%k${vcs_info_msg_0_}%F{green}'$'\ue0b0%f '
@@ -115,10 +120,18 @@ alias yi="yarn install"
 
 # Shell related aliases
 alias h="history"
-alias ls="ls -pa --color=auto"
+alias ls="ls -ahlp --color=auto"
 
 # Overmind related aliases
 alias ocw="overmind connect web"
+
+# Codebase aliases
+alias gorails="cd ~/code/work/gorails"
+alias hb="cd ~/code/work/hatchbox-v2"
+alias jsp="cd ~/code/work/jumpstart-pro-rails"
+
+# Claude desktop config alias
+alias claude_desktop_config="cd ~/Library/Application\ Support/Claude"
 
 #####################
 ##### Functions #####
