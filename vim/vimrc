@@ -1,20 +1,21 @@
+" Install vim-plug (and all plugins) automatically on first launch
 let data_dir = has('nvim') ? stdpath('data') . '/site' : '~/.vim'
 if empty(glob(data_dir . '/autoload/plug.vim'))
   silent execute '!curl -fLo '.data_dir.'/autoload/plug.vim --create-dirs  https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
   autocmd VimEnter * PlugInstall --sync | source $MYVIMRC
 endif
 
-syntax enable
 set termguicolors
 
+" Use the Homebrew-installed fzf binary and its Vim plugin
+set rtp+=/opt/homebrew/opt/fzf
+
+" plug#end() also turns on syntax highlighting and filetype plugins/indent
 call plug#begin()
 Plug 'ericbn/vim-solarized'
 Plug 'jiangmiao/auto-pairs'
-Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
 Plug 'junegunn/fzf.vim'
-Plug 'mattn/emmet-vim'
 Plug 'preservim/nerdtree'
-Plug 'sheerun/vim-polyglot'
 Plug 'tpope/vim-commentary'
 Plug 'tpope/vim-endwise'
 Plug 'tpope/vim-rails'
@@ -25,21 +26,57 @@ Plug 'vim-test/vim-test'
 call plug#end()
 
 set background=dark
-colorscheme solarized
-" colorscheme retrobox
-let $BAT_THEME='Solarized (light)'
+silent! colorscheme solarized
+
+" Always show the status line (file name, modified flag, cursor position),
+" not just when there's a split
+set laststatus=2
+set ruler
+
+" Vim's TypeScript syntax detects arrow functions with a regex that backtracks
+" exponentially on multi-line calls like `f('a', {` (nested \+ inside *), which
+" trips 'redrawtime' and disables highlighting. Redefine those rules with an
+" equivalent pattern that matches one char per loop instead.
+function! s:FixTypeScriptArrowFuncSyntax()
+  syntax clear typescriptArrowFuncDef
+  syntax match   typescriptArrowFuncDef contained /\K\k*\s*=>/
+    \ contains=typescriptArrowFuncArg,typescriptArrowFunc
+    \ nextgroup=@typescriptExpression,typescriptBlock
+    \ skipwhite skipempty
+  syntax match   typescriptArrowFuncDef contained /(\%(\_[^()]\|(\_[^()]*)\)*)\_s*=>/
+    \ contains=typescriptArrowFuncArg,typescriptArrowFunc,@typescriptCallSignature
+    \ nextgroup=@typescriptExpression,typescriptBlock
+    \ skipwhite skipempty
+  syntax region  typescriptArrowFuncDef contained start=/(\%(\_[^()]\|(\_[^()]*)\)*):/ matchgroup=typescriptArrowFunc end=/=>/
+    \ contains=typescriptArrowFuncArg,typescriptTypeAnnotation,@typescriptCallSignature
+    \ nextgroup=@typescriptExpression,typescriptBlock
+    \ skipwhite skipempty keepend
+endfunction
+augroup TypeScriptSyntaxFix
+  autocmd!
+  autocmd Syntax typescript,typescriptreact call s:FixTypeScriptArrowFuncSyntax()
+augroup END
 
 " Set NERDTree to appear on the right side
 let g:NERDTreeWinPos = "right"
 let NERDTreeShowHidden=1
 
-" Allow fzf to show hidden files in search results
-let $FZF_DEFAULT_COMMAND='rg --hidden -l ""'
+" Let fzf show hidden files in search results, but skip .git
+let $FZF_DEFAULT_COMMAND="rg --files --hidden --glob '!.git'"
 
 let mapleader = "\<space>"
 
-" nnoremap <leader>l :NERDTreeToggle<CR>
-nmap <leader>e :NERDTreeToggle<CR>
+" Toggle NERDTree; when opening, reveal the current file in the tree
+function! NERDTreeToggleFind()
+  if exists('g:NERDTree') && g:NERDTree.IsOpen()
+    NERDTreeClose
+  elseif filereadable(expand('%'))
+    NERDTreeFind
+  else
+    NERDTreeToggle
+  endif
+endfunction
+nnoremap <silent> <leader>e :call NERDTreeToggleFind()<CR>
 
 " Remap file finding for fzf
 nnoremap <silent> <leader>ff :Files<CR>
@@ -64,27 +101,10 @@ nmap <leader>vrc :tabe $MYVIMRC<cr>
 " Source (reload) your vimrc. Type space, s, o in sequence to trigger
 nmap <leader>so :source $MYVIMRC<cr>
 
-" Opens a new vertical split
-nmap <leader>nv <C-w>v
-
-" Opens a new horizontal split
-nmap <leader>ns <C-w>s
-
-" Closes a window
-nmap <leader>cw <C-w>c
-
-" Makes the current window the only one on screen and closes other windows
-nmap <leader>co <C-w>o
-
-" Go into window navigation/management mode. Type space, w to trigger
-nmap <leader>w <C-w>
-
-" Make current window be a vertical split
-nmap <leader>wv <C-w>H
-
-" Make current window be a horizontal. 's' is used as a sideways nmemonic and
-" because '<leader>wh' is already used for moving cursor between windows
-nmap <leader>ws <C-w>K
+" Open a vertical split, then move the cursor between the left and right windows
+nnoremap <leader>nv <C-w>v
+nnoremap <leader>wh <C-w>h
+nnoremap <leader>wl <C-w>l
 
 " Move cursor up or down respectively in chunks. Type space, u or space, d to
 " trigger
@@ -94,41 +114,50 @@ nmap <leader>d <C-d>
 " Remap code comment command
 nmap <leader>/ gcc
 
-" Open Rails schema.rb file in new tab
-nmap <leader>sc :tabe db/schema.rb<cr>
+" Open Rails db/structure.sql file in new tab
+nmap <leader>sc :tabe db/structure.sql<cr>
 
 " Open Rails config/routes.rb file in new tab
 nmap <leader>ro :tabe config/routes.rb<cr>
 
-" Test runner mappings
-" nmap <silent> <leader>t :TestNearest<CR>
-" nmap <silent> <leader>tf :TestFile<CR>
-" nmap <silent> <leader>ta :TestSuite<CR>
-" nmap <silent> <leader>tl :TestLast<CR>
-" nmap <silent> <leader>g :TestVisit<CR>
+" Test runner mappings (vim-test uses bin/rspec when it exists)
+nmap <silent> <leader>t :TestNearest<CR>
+nmap <silent> <leader>tf :TestFile<CR>
+nmap <silent> <leader>ta :TestSuite<CR>
+nmap <silent> <leader>tl :TestLast<CR>
+nmap <silent> <leader>g :TestVisit<CR>
 
 nmap <leader>c :Econtroller<cr>
 nmap <leader>m :Emodel<cr>
 nmap <leader>v :Eview<cr>
 
+nnoremap <leader>cc :set colorcolumn=100<cr>
+nnoremap <leader>ncc :set colorcolumn-=100<cr>
+
 set relativenumber number
-set t_Co=256
 autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
-set nocompatible
-filetype plugin on
 set hidden
 set tabstop=2 softtabstop=2
 set shiftwidth=2
 set expandtab
-set smartindent
-set nu
+set autoindent
 set nowrap
-set smartcase
+set ignorecase smartcase
+set incsearch
 set noswapfile
 set nobackup
-set incsearch
-nnoremap <leader>cc :set colorcolumn=100<cr>
-nnoremap <leader>ncc :set colorcolumn-=100<cr>
-set rtp+=/opt/homebrew/opt/fzf
+set scrolloff=5
+set wildmenu
+" Don't wait a full second after Esc to see if it starts a key code
+set ttimeout ttimeoutlen=10
 set grepprg=rg\ --vimgrep\ --smart-case\ --follow
-set fileformat=unix
+
+" Yank and paste through the macOS clipboard
+set clipboard=unnamed
+
+" Keep undo history across sessions
+if !isdirectory(expand('~/.vim/undo'))
+  call mkdir(expand('~/.vim/undo'), 'p')
+endif
+set undodir=~/.vim/undo
+set undofile
